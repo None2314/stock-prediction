@@ -1,0 +1,7 @@
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import yfinance as yf
+
+print("Stock Prediction Project")
+print("Environment configured successfully!")
