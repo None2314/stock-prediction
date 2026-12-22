@@ -1,33 +1,46 @@
+
 import numpy as np
+
 
 class Neuron:
 
-    def __init__(self, input_size):
-        self.w = np.array([
-            np.random.uniform(-1, 1)
-            for _ in range(input_size)
-        ])
-        self.b = np.random.uniform(-1, 1)
+    def __init__(self, input_size, activation="relu"):
+        self.activation_type = activation
+
+        # Weight initialization
+        if activation == "relu":
+            self.w = np.random.randn(input_size) * np.sqrt(2 / input_size)
+        else:
+            self.w = np.random.randn(input_size) * np.sqrt(1 / input_size)
+
+        self.b = 0.0
 
     def forward(self, inputs):
-        z = np.dot(inputs, self.w) + self.b
-        return self.activation(z)
-    
+        self.z = np.dot(inputs, self.w) + self.b
+        return self.activation(self.z)
+
     def activation(self, x):
-        return np.maximum(0, x)
+        if self.activation_type == "relu":
+            return np.maximum(0, x)
 
-    def train_step(self, inputs, y_true, learning_rate=0.01):
-        z = np.dot(inputs, self.w) + self.b
-        y_pred = self.activation(z)
+        return x
 
-        loss = np.mean((y_pred - y_true) ** 2)
+    def backward(self, inputs, grad_output):
+        # Derivative of activation function
+        if self.activation_type == "relu":
+            dz = grad_output * (self.z > 0)
+        else:
+            dz = grad_output
 
-        dz = 2 * (y_pred - y_true) * (z > 0)
+        # Gradients of weights and bias
+        self.dw = np.dot(inputs.T, dz) / inputs.shape[0]
+        self.db = np.mean(dz)
 
-        dw = np.mean(dz[:, np.newaxis] * inputs, axis=0)
-        db = np.mean(dz)
+        # Gradient propagated to previous layer
+        grad_inputs = dz[:, np.newaxis] * self.w
 
-        self.w -= learning_rate * dw
-        self.b -= learning_rate * db
+        return grad_inputs
 
-        return loss
+    def update(self, learning_rate):
+        self.w -= learning_rate * self.dw
+        self.b -= learning_rate * self.db
